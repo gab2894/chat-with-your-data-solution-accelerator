@@ -1,0 +1,26 @@
+trigger:
+  branches:
+    include:
+      - "*"
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  GITHUB_PAT: $(GITHUB_PAT)     # token do GitHuba
+  AZURE_PAT: $(AZURE_PAT)       # token do Azure DevOps
+
+steps:
+  - checkout: none   # nie potrzebujemy default checkout
+
+  - script: |
+      git config --global user.email "devops-bot@example.com"
+      git config --global user.name "DevOps Bot"
+
+      # Klonuj źródło z GitHub
+      git clone --mirror https://$(GITHUB_PAT)@gab2894/chat-with-your-data-solution-accelerator.git source.git
+      cd source.git
+
+      # Wypchnij całość do Azure Repos
+      git push --mirror https://$(AZURE_PAT)@dev.azure.com/lot-ops-research/azure-samples/_git/chat-with-your-data
+    displayName: 'Mirror GitHub -> Azure Repos'
